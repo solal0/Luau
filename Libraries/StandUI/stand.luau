@@ -3,8 +3,8 @@
 -- TODO: ADD COMMANDS AND NOTIFICATIONS BUT COMMANDS FIRST !!!!!!!!!!!!!!!!!!!! -- It's done, shush
 -- TODO: finish NewKey, fix separator not triggering next option -- done
 -- TODO: fix options not being correctly selected when entering a category -- done
--- TODO: fix last option created being selected and having it's inform shown.
--- TODO: fix blur
+-- TODO: fix last option created being selected and having it's inform shown. -- done, I also fixed command's number duplicate
+-- TODO: fix blur -- done
 
 -- tables
 blocked = {}
@@ -254,9 +254,13 @@ function setOption(tab,index,fromInteraction) -- any tab, index
 		realTab.ActiveOption = option -- on definie ActiveOption pour que quand la category/tab est entré/sortie, le script sait quel etait la derniere option active
 	end
 
-	if not sCall(option.Select) then
+	if option.Type ~= "Separator" then
 		setActive(option.Instance,true)
 		tab.CurrentOption = option
+	end
+	
+	if fromInteraction then
+		sCall(option.Select)
 	end
 end
 
@@ -403,7 +407,7 @@ end
 function NewCommand(Name,Function,Text,Type)
 	CheckArguments({{Name,"string"},{Function,"function"},{Text,"string",0},{Type,"string"}})
 	local name,count = GetCommandName(Name)
-	table.insert(commands,{OGName = Name, Name = name..(count > 1 and count or ""), Call = Function, Info = Text and " - "..Text or "", Type = Type})
+	table.insert(commands,{OGName = Name, Name = name, Call = Function, Info = Text and " - "..Text or "", Type = Type})
 	return table.maxn(commands)
 end
 
@@ -696,14 +700,12 @@ function GameNotify(Text:string,Length:number?)
 
 	notification.Size = UDim2.new(0,notification.TextBounds.X + 20,0,ui.SIZE_NOTIFICATION2_Y)
 
-	if Length then
-		task.spawn(function()
-			task.wait(Length or 3)
-			if notification and notification.Parent then
-				notification:Destroy()
-			end
-		end)
-	end
+	task.spawn(function()
+		task.wait(Length or 3)
+		if notification and notification.Parent then
+			notification:Destroy()
+		end
+	end)
 
 	return notification
 end

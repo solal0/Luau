@@ -3,6 +3,8 @@
 -- TODO: ADD COMMANDS AND NOTIFICATIONS BUT COMMANDS FIRST !!!!!!!!!!!!!!!!!!!! -- It's done, shush
 -- TODO: finish NewKey, fix separator not triggering next option -- done
 -- TODO: fix options not being correctly selected when entering a category -- done
+-- TODO: fix last option created being selected and having it's inform shown.
+-- TODO: fix blur
 
 -- tables
 blocked = {}
@@ -12,9 +14,9 @@ ui = {Tabs = {},Keys = {},KeyCalls = {},OnUnload = {}}
 
 
 -- dependencies
-ui.Utils = loadstring(game:HttpGet("https://raw.githubusercontent.com/solal0/Luau/refs/heads/main/Tools/Utils.luau"))()
-ui.Blur = loadstring(game:HttpGet("https://raw.githubusercontent.com/solal0/Luau/refs/heads/main/Tools/BlurredGui.luau"))()
-ui.KeyToKey = loadstring(game:HttpGet("https://raw.githubusercontent.com/solal0/Luau/refs/heads/main/Tools/KTK.luau"))()
+ui.Utils = require(script.Utils) -- loadstring(game:HttpGet("https://raw.githubusercontent.com/solal0/Luau/refs/heads/main/Tools/Utils.luau"))()
+ui.Blur = require(script.BlurredGui).Init({NO_TRANSPARENT = true}) -- loadstring(game:HttpGet("https://raw.githubusercontent.com/solal0/Luau/refs/heads/main/Tools/BlurredGui.luau"))()
+ui.KeyToKey = require(script.KeyToKey) -- loadstring(game:HttpGet("https://raw.githubusercontent.com/solal0/Luau/refs/heads/main/Tools/KTK.luau"))()
 ui.Icons = {
 	Icons = {
 		["Search"] = {"rbxassetid://131150936834233",Vector2.new(256,256),Vector2.new(0,0)},
@@ -180,8 +182,11 @@ function setProperty(a,b,c)
 	end)
 end
 
-function new(Name,Parent)
+function new(Name,Parent,x)
 	local v = Instance.new(Name,Parent)
+	if v:IsA("GuiObject") and not x then
+		ui.Blur.New(v)
+	end
 	if v:IsA("TextBox") then
 		v.Interactable = false
 		v.ClearTextOnFocus = false
@@ -209,12 +214,10 @@ function setActive(i,v) -- doesn't use setColor cuz it would create too many con
 		setProperty(i,ui.TRANSPARENCY_THEME,"BackgroundTransparency")
 		setProperty(i,ui.COLOR_THEME,"BackgroundColor3")
 		--i.BackgroundColor3 = ui.COLOR_THEME.Value
-		ui.Blur.Remove(i)
 	else
 		setProperty(i,ui.TRANSPARENCY,"BackgroundTransparency")
 		setProperty(i,ui.COLOR_BACKGROUND,"BackgroundColor3")
 		--i.BackgroundColor3 = ui.COLOR_BACKGROUND.Value
-		ui.Blur.New(i)
 	end
 end
 
@@ -441,6 +444,8 @@ function NewOption(obj,Name,Settings)
 					extra = ""
 				end
 				cmdInfo = Inform("Command: "..command.Name..extra)
+			elseif Settings.Type == "Value" then
+				cmdInfo = Inform(`{Settings.Min} to {Settings.Max}`)
 			end
 			if Settings.Inform then info = Inform(Settings.Inform) end
 			if Settings._Select then return Settings._Select() end
@@ -676,7 +681,7 @@ function GameNotify(Text:string,Length:number?)
 	local notification = ui.Gui:FindFirstChild("Notification")
 	if ui.Gui:FindFirstChild("Notification") then ui.Gui.Notification:Destroy() end
 
-	local notification = new("TextBox",ui.Gui)
+	local notification = new("TextBox",ui.Gui,true)
 	notification.Position = UDim2.new(0,ui.SIZE_NOTIFICATION2_GAP_X,0,ui.SIZE_NOTIFICATION2_GAP_Y)
 	notification.Size = UDim2.new(0,ui.SIZE_NOTIFICATION2_X,0,ui.SIZE_NOTIFICATION2_Y)
 	setProperty(notification,ui.COLOR_BACKGROUND,"BackgroundColor3")
@@ -1497,9 +1502,9 @@ ui.Title = ` StandUI ({VERSION})`
 ui.StandUI = VERSION
 
 ui.Headers = {
-	["Roblox Admin Tools"] = ui.Utils.toImage(loadstring(game:HttpGet("https://raw.githubusercontent.com/solal0/Luau/refs/heads/main/Libraries/StandUI/Headers/RAT.lua"))()),
-	["Stand Minimalist"] = ui.Utils.toImage(loadstring(game:HttpGet("https://raw.githubusercontent.com/solal0/Luau/refs/heads/main/Libraries/StandUI/Headers/SM.lua"))()),
-	["Stand Nature"] = ui.Utils.toImage(loadstring(game:HttpGet("https://raw.githubusercontent.com/solal0/Luau/refs/heads/main/Libraries/StandUI/Headers/SN.lua"))()),
+	["Roblox Admin Tools"] = ui.Utils.toImage(require(script.Headers["Roblox Admin Tools"])), -- ui.Utils.toImage(loadstring(game:HttpGet("https://raw.githubusercontent.com/solal0/Luau/refs/heads/main/Libraries/StandUI/Headers/RAT.lua"))()),
+	["Stand Minimalist"] = ui.Utils.toImage(require(script.Headers["Stand Minimalist"])), -- ui.Utils.toImage(loadstring(game:HttpGet("https://raw.githubusercontent.com/solal0/Luau/refs/heads/main/Libraries/StandUI/Headers/SM.lua"))()),
+	["Stand Nature"] = ui.Utils.toImage(require(script.Headers["Stand Nature"])) -- ui.Utils.toImage(loadstring(game:HttpGet("https://raw.githubusercontent.com/solal0/Luau/refs/heads/main/Libraries/StandUI/Headers/SN.lua"))()),
 }
 
 local folder = Instance.new("Folder",ui.Gui)
@@ -1771,13 +1776,13 @@ ui.unload = function()
 	end
 	commands = {}
 	ui = {}
-    for i,v in pairs(ui.OnUnload) do
-        if type(v) == "function" then
-            sCall(v)
-        end
-        sCall(v.Disconnect)
-        v = nil
-    end
+	for i,v in pairs(ui.OnUnload) do
+		if type(v) == "function" then
+			sCall(v)
+		end
+		sCall(v.Disconnect)
+		v = nil
+	end
 end
 
 return ui

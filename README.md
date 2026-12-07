@@ -11,7 +11,9 @@ Tools
 
 ### Lucide
 Lucide is a module that serves [lucide.dev](https://lucide.dev) icons in 64x64.
-<br>Icon package used: [1.52.0](https://github.com/lucide-icons/lucide/releases/tag/1.52.0)
+<br>Icon package used: [1.52.0](https://github.com/lucide-icons/lucide/releases/tag/1.52.0) (Check out [LucideBlox](https://github.com/solal0/LucideBlox) for later versions)
+<br>
+<br>You must enable Experience Settings > Allow Mesh / Image APIs in order for EditableImages to work.
 
 ```lua
 -- Format:

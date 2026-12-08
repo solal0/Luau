@@ -15,7 +15,7 @@ ui = {Tabs = {},Keys = {},KeyCalls = {},OnUnload = {}}
 
 -- dependencies
 ui.Utils = loadstring(game:HttpGet("https://raw.githubusercontent.com/solal0/Luau/refs/heads/main/Tools/Utils.luau"))()
-ui.Blur = loadstring(game:HttpGet("https://raw.githubusercontent.com/solal0/Luau/refs/heads/main/Tools/BlurredGui.luau"))()
+ui.Blur = loadstring(game:HttpGet("https://raw.githubusercontent.com/solal0/Luau/refs/heads/main/Tools/BlurredGui.luau"))().Init({NO_TRANSPARENT = true})
 ui.KeyToKey = loadstring(game:HttpGet("https://raw.githubusercontent.com/solal0/Luau/refs/heads/main/Tools/KTK.luau"))()
 ui.Icons = {
 	Icons = {

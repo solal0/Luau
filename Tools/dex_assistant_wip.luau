@@ -1,8 +1,4 @@
 -- I'm currently working on it, not yet finished.
--- TODO:
--- Write all informations as comments
--- Work on the prompt cuz Groq sees ask as denied, ome stupid models send huge json who gets cut off, some requests fail because of token limitation.
-
 -- Dex Explorer PlusPlus with an extra AI Assistant module.
 --[[
 
@@ -366,7 +362,7 @@ local function main()
     end
     local function base(b,c) b:SetAttribute("BaseColor",c) b.BackgroundColor3 = c for role,value in pairs(colors) do if value == c then b:SetAttribute("MayliColor_BackgroundColor3",role) break end end end
     local iconAssets = {rewind="7743874974",edit="7733771472",branch="7733993369",retry="7734051052",download="7733770755",trash="7743873772",pencil="7734022107",send="7733673717",stop="7743872181",chevron="7733717755",["chevron-down"]="7733717755",["chevron-up"]="7733717755",plus="7734040271",close="7743878857",gear="7734053495",refresh="10734933222",copy="7733764083",cross="7743878857",check="7733715400",ask="7733692043",eraser="7733768142"}
-    local lucideNames = {rewind="undo",edit="square-pen",branch="git-branch-plus",retry="refresh-cw",download="download",trash="trash-2",pencil="pencil-line",send="send-horizontal",stop="square",chevron="chevron-right",["chevron-down"]="chevron-down",["chevron-up"]="chevron-up",plus="plus",close="x",gear="settings",refresh="refresh-cw",copy="copy",cross="x",check="check",ask="question-mark",eraser="eraser"}
+    local lucideNames = {rewind="rewind",edit="pencil",branch="message-square-plus",retry="refresh-cw",download="download",trash="trash-2",pencil="pencil",send="send",stop="square",chevron="chevron-right",["chevron-down"]="chevron-down",["chevron-up"]="chevron-up",plus="plus",close="x",gear="settings",refresh="refresh-cw",copy="copy",cross="x",check="check",ask="circle-help",eraser="eraser"}
     local LucideBlox
     do
         local ok,library = pcall(function()
@@ -1437,7 +1433,7 @@ Prefer a dedicated tool when one exists. Do not claim you executed an action unt
     local function requestAI(messages,provider,temperature,probe)
         local requestFn = env.request or request or http_request
         if type(requestFn) ~= "function" then error("HTTP request API unavailable",0) end
-        local payload = {model=provider.model,messages=messages,temperature=temperature,stream=false,max_tokens=probe and 128 or 8192}
+        local payload = {model=provider.model,messages=messages,temperature=temperature,stream=false,max_tokens=probe and 128 or 4096}
         if type(provider.params) == "table" then for k,v in pairs(provider.params) do if k ~= "messages" and k ~= "model" and k ~= "stream" then payload[k] = v end end end
         local headers = {["Content-Type"]="application/json",Accept="application/json"}
         if type(provider.headers) == "table" then for k,v in pairs(provider.headers) do if type(k) == "string" and type(v) == "string" then headers[k] = v end end end
@@ -1446,7 +1442,7 @@ Prefer a dedicated tool when one exists. Do not claim you executed an action unt
             for _,message in ipairs(messages) do
                 if message.role == "system" then table.insert(system,message.content) else table.insert(turns,{role=message.role,content=message.content}) end
             end
-            payload = {model=provider.model,messages=turns,system=table.concat(system,"\n"),max_tokens=probe and 128 or 8192,temperature=temperature,stream=false}
+            payload = {model=provider.model,messages=turns,system=table.concat(system,"\n"),max_tokens=probe and 128 or 4096,temperature=temperature,stream=false}
             headers["x-api-key"] = headers.Authorization:sub(8) headers.Authorization = nil headers["anthropic-version"] = "2023-06-01"
         end
         local body = jsonEncode(payload) if not body then error("Request encoding failed",0) end
@@ -1793,7 +1789,8 @@ Prefer a dedicated tool when one exists. Do not claim you executed an action unt
         local function refresh()
             for i,choice in ipairs(choices) do
                 local role = choice[3]
-                icons[i].ImageColor3 = state.settings[key] == choice[1] and colors[role] or colors.muted
+                icons[i]:SetAttribute("MayliColor_ImageColor3",role) icons[i].ImageColor3 = colors[role]
+                icons[i].ImageTransparency = state.settings[key] == choice[1] and 0 or .38
             end
         end
         for i,choice in ipairs(choices) do
@@ -2035,7 +2032,7 @@ Prefer a dedicated tool when one exists. Do not claim you executed an action unt
         end)
         section("Credits",230)
         local thanks = label(settingsScroll,"Mayli is built upon the work, creativity and dedication of others. Special thanks to the developers behind Dex, the AI providers offering free and anonymous access to their models, and everyone who contributed to bringing this project to life.",14,colors.muted) thanks.Size = UDim2.new(1,-5,0,0) thanks.AutomaticSize = Enum.AutomaticSize.Y thanks.TextWrapped = true thanks.LayoutOrder = 231
-        for i,credit in ipairs({{"Dex","Original explorer and live inspection tools","https://github.com/AZYsGithub/DexPlusPlus"},{"ChatGPT","UI remake, feature implementation and prompt refinement","https://chatgpt.com"},{"Skira","Original assistant developer, AI integration and project direction","https://github.com/solal0"}}) do
+        for i,credit in ipairs({{"Dex","Original explorer and live inspection tools","https://github.com/AZYsGithub/DexPlusPlus"},{"ChatGPT","UI overhaul, feature implementation and prompt refinement","https://chatgpt.com"},{"Skira","Original assistant development, AI integration and creative direction","https://github.com/solal0"}}) do
             local row = box(settingsScroll,{BackgroundColor3=colors.panel,BorderSizePixel=0,Size=UDim2.new(1,-5,0,56),LayoutOrder=231+i})
             local name = label(row,credit[1],14) name.Position,name.Size = UDim2.fromOffset(10,0),UDim2.new(.28,-10,1,0)
             local role = label(row,credit[2],13,colors.muted) role.Position,role.Size = UDim2.new(.28,0,0,0),UDim2.new(.72,-44,1,0) role.TextWrapped = true fitRow(row,{name,role},56)

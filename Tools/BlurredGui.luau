@@ -56,6 +56,7 @@ function BlurredGui.New(frame:Frame, shape:string?)
 	blurPart.Material     = Enum.Material.Glass
 	blurPart.Transparency = PART_TRANSPARENCY
 	blurPart.Parent       = camera
+	blurPart.Name         = frame.Name
 
 	local mesh
 	shape = shape or "Rectangle"

@@ -1779,8 +1779,6 @@ ui.unload = function()
 			v:Disconnect()
 		end
 	end
-	commands = {}
-	ui = {}
 	for i,v in pairs(ui.OnUnload) do
 		if type(v) == "function" then
 			sCall(v)
@@ -1788,6 +1786,8 @@ ui.unload = function()
 		sCall(v.Disconnect)
 		v = nil
 	end
+	commands = {}
+	ui = {}
 end
 
 return ui

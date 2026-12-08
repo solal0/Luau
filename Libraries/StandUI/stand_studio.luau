@@ -185,7 +185,10 @@ end
 function new(Name,Parent,x)
 	local v = Instance.new(Name,Parent)
 	if v:IsA("GuiObject") and not x then
-		ui.Blur.New(v)
+		task.spawn(function()
+			task.wait(.1)
+			ui.Blur.New(v)
+		end)
 	end
 	if v:IsA("TextBox") then
 		v.Interactable = false
@@ -1776,8 +1779,6 @@ ui.unload = function()
 			v:Disconnect()
 		end
 	end
-	commands = {}
-	ui = {}
 	for i,v in pairs(ui.OnUnload) do
 		if type(v) == "function" then
 			sCall(v)
@@ -1785,6 +1786,8 @@ ui.unload = function()
 		sCall(v.Disconnect)
 		v = nil
 	end
+	commands = {}
+	ui = {}
 end
 
 return ui

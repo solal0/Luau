@@ -140,7 +140,7 @@ function updateGui(blurObj)
 	local center = (pos0 + pos1)/2
 
 	mesh.Offset = center + EXTRA
-	mesh.Scale  = (size / PART_SIZE) + Vector3.new(0.7,-.7,0)
+	mesh.Scale  = (size / PART_SIZE) --+ Vector3.new(0.7,-.7,0)
 end
 
 function BlurredGui.UpdateAll()

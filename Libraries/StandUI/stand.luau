@@ -185,7 +185,10 @@ end
 function new(Name,Parent,x)
 	local v = Instance.new(Name,Parent)
 	if v:IsA("GuiObject") and not x then
-		ui.Blur.New(v)
+		task.spawn(function()
+			task.wait(.1)
+			ui.Blur.New(v)
+		end)
 	end
 	if v:IsA("TextBox") then
 		v.Interactable = false

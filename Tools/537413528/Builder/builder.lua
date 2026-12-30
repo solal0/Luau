@@ -13,7 +13,7 @@ v1.1: Objects can now be rotated just like blocks if the player owns the trowel
 Usage example:
 -- some features might not be available or work if you don't own certain tools or if you don't own a certain block/enough of them.
 
-local builder = loadstring(game:HttpGet("https://raw.githubusercontent.com/solal0/Luau/refs/heads/main/Tools/210851291/Builder/builder.lua"))()
+local builder = loadstring(game:HttpGet("https://raw.githubusercontent.com/solal0/Luau/refs/heads/main/Tools/537413528/Builder/builder.lua"))()
 
 -- get a table of available blocks
 local available = builder.getAvailable()
